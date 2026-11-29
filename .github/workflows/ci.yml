@@ -7,30 +7,44 @@ on:
   pull_request:
     branches:
       - master
+  workflow_dispatch:
+permissions:
+  contents: read
 
 jobs:
-  lint:
+  build:
+    permissions:
+      checks: write  # for coverallsapp/github-action to create new checks
+      contents: read
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2-beta
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '12'
-      - run: npm install
-      - run: gulp lint
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v2-beta
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '12'
-      - run: npm install
-      - name: RUN CI
-        run: xvfb-run --auto-servernum gulp test --coverage
-      - name: Publish Test Results
-        env:
-          COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}
-        run: cat ./coverage/lcov.info | ./node_modules/.bin/coveralls
-        shell: bash
+          node-version: 26
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type-check docs
+        run: npm run typecheck:docs
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
+      - name: Test
+        run: npm run test-ci
+      - name: Package
+        run: npm pack
+      - name: Coveralls
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
+        with:
+          github-token: ${{ secrets.github_token }}
+          file: './coverage/lcov.info'
+          coverage-reporter-version: v0.6.22
         continue-on-error: true

@@ -1,11 +1,11 @@
-# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
-# For more information see: https://help.github.com/actions/language-and-framework-guides/publishing-nodejs-packages
-
-name: Node.js Package
+name: Publish to npm
 
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
 
 jobs:
   setup:
@@ -14,62 +14,117 @@ jobs:
       version: ${{ steps.trim.outputs.version }}
     steps:
       - id: trim
-        run: echo "::set-output name=version::${TAG:1}"
+        run: echo "version=${TAG:1}" >> "$GITHUB_OUTPUT"
         env:
           TAG: ${{ github.event.release.tag_name }}
 
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
-    - name: Use Node.js
-      uses: actions/setup-node@v1
-    - name: Test
-      run: |
-        npm ci
-        xvfb-run --auto-servernum npm test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm test
 
   publish-npm:
     needs: [test, setup]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to upload the package to the release and push the docs
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-node@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 12
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
           registry-url: https://registry.npmjs.org/
       - name: Setup and build
         run: |
           npm ci
-          npm install -g json
-          json -I -f package.json -e "this.version=\"$VERSION\""
-          json -I -f package-lock.json -e "this.version=\"$VERSION\""
+          npm version --no-git-tag-version "$VERSION"
           npm run build
-          ./scripts/docs-config.sh "${VERSION}"
-          npm run docs
-          npm run typedoc
           npm pack
         env:
           VERSION: ${{ needs.setup.outputs.version }}
-      - name: Publish to NPM
-        run: ./scripts/publish.sh
+
+      - name: Publish @next
+        if: github.event.release.prerelease == true
+        run: npm publish "chartjs-chart-smith-$VERSION.tgz" --tag next
         env:
-          NODE_AUTH_TOKEN: ${{secrets.NPM_AUTH_TOKEN}}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           VERSION: ${{ needs.setup.outputs.version }}
-      - name: Deploy Docs
-        run: ./scripts/deploy-docs.sh "$VERSION"
+
+      - name: Publish @latest
+        if: github.event.release.prerelease == false
+        run: npm publish "chartjs-chart-smith-$VERSION.tgz" --tag latest
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_AUTH_TOKEN }}
-          GH_AUTH_EMAIL: ${{ secrets.GH_AUTH_EMAIL }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           VERSION: ${{ needs.setup.outputs.version }}
-      - name: Upload NPM package file
-        id: upload-npm-package-file
-        uses: actions/upload-release-asset@v1
+
+      - name: Upload the package and bundles to the release
+        run: gh release upload "$TAG_NAME" "chartjs-chart-smith-$VERSION.tgz" dist/chartjs-chart-smith.umd.js dist/chartjs-chart-smith.umd.min.js
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
           VERSION: ${{ needs.setup.outputs.version }}
+
+      - name: Build docs (version)
+        run: |
+          ./scripts/docs-config.sh "$VERSION" release
+          npm run docs
+        env:
+          VERSION: ${{ needs.setup.outputs.version }}
+
+      - name: Release to GitHub Pages (version)
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ${{ format('chartjs-chart-smith-{0}.tgz', needs.setup.outputs.version) }}
-          asset_name: ${{ format('chartjs-chart-smith-{0}.tgz', needs.setup.outputs.version) }}
-          asset_content_type: application/gzip
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist/docs
+          destination_dir: ${{ needs.setup.outputs.version }}
+
+  publish-docs:
+    needs: [test, setup]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # to push to the gh-pages branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Build docs (latest/next)
+        run: |
+          npm ci
+          npm version --no-git-tag-version "$VERSION"
+          ./scripts/docs-config.sh "$VERSION"
+          npm run docs
+        env:
+          VERSION: ${{ needs.setup.outputs.version }}
+
+      - name: Release to GitHub Pages (latest)
+        if: github.event.release.prerelease == false
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist/docs
+          destination_dir: latest
+
+      - name: Release to GitHub Pages (next)
+        if: github.event.release.prerelease == true
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: dist/docs
+          destination_dir: next
