@@ -1,3 +1,6 @@
 dist/*
 coverage/*
 build/*
+docs/api/*
+docs/.vitepress/cache/*
+docs/.vitepress/dist/*

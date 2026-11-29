@@ -52,8 +52,13 @@
     "build": "rollup -c && npm run emitDeclarations",
     "emitDeclarations": "tsc -p tsconfig.build.json && rollup -c rollup.dts.config.js",
     "dev": "vitest",
-    "lint-js": "eslint \"src/**/*.ts\" \"test/**/*.js\" \"samples/**/*.html\" \"*.js\" --cache",
-    "lint-md": "eslint \"*.md\" --cache",
+    "docs": "npm run build && npm run build -w docs",
+    "docs:dev": "npm run build && concurrently \"npm run autobuild\" \"npm run dev -w docs\"",
+    "docs:api": "npm run api -w docs",
+    "docs:preview": "npm run preview -w docs",
+    "typecheck:docs": "npm run build && npm run typecheck -w docs",
+    "lint-js": "eslint \"src/**/*.ts\" \"test/**/*.js\" \"docs/**/*.{js,ts,vue}\" \"samples/**/*.html\" \"*.js\" --cache",
+    "lint-md": "eslint \"**/*.md\" --cache",
     "lint-tsc": "tsc -p tsconfig.json --noEmit",
     "lint-types": "npm run build && tsc -p test/types",
     "lint": "concurrently \"npm:lint-*\"",
@@ -62,6 +67,9 @@
     "test-ci-vitest": "vitest run --coverage --browser.headless",
     "test-ci-umd": "vitest run --config vitest.umd.config.js --browser.headless"
   },
+  "workspaces": [
+    "docs"
+  ],
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-swc": "^0.4.0",
@@ -80,12 +88,14 @@
     "eslint-plugin-es": "^4.1.0",
     "eslint-plugin-html": "^8.2.1",
     "eslint-plugin-markdown": "^3.0.0",
+    "eslint-plugin-vue": "^9.33.0",
     "playwright": "^1.65.1",
     "rollup": "^4.68.9",
     "rollup-plugin-cleanup": "^3.2.1",
     "rollup-plugin-dts": "^6.5.1",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.1",
+    "vue-eslint-parser": "^9.4.3"
   },
   "peerDependencies": {
     "chart.js": ">=3.2.0"

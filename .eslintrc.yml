@@ -59,7 +59,46 @@ overrides:
       no-shadow: "off"
       '@typescript-eslint/no-shadow': "error"
 
-  # Examples in the docs declare values to show the options, not to use them.
+  # The docs theme is vendored from chartjs-plugin-zoom and keeps its code style
+  # (prettier, no semicolons), so that it can be synced from there unchanged.
+  - files: ['docs/.vitepress/**/*.ts', 'docs/.vitepress/**/*.vue']
+    rules:
+      semi: ["error", "never"]
+      indent: "off"
+      comma-dangle: "off"
+      comma-spacing: "off"
+      comma-style: "off"
+      object-curly-spacing: "off"
+      space-before-function-paren: "off"
+      max-len: "off"
+      es/no-optional-chaining: "off"
+      es/no-nullish-coalescing-operators: "off"
+
+  # Vue 3 SFCs need vue-eslint-parser wrapping the TypeScript parser so that
+  # <script setup lang="ts"> blocks are understood.
+  - files: ['docs/.vitepress/**/*.vue']
+    extends:
+      - plugin:vue/vue3-recommended
+    parser: vue-eslint-parser
+    parserOptions:
+      parser: '@typescript-eslint/parser'
+      ecmaVersion: 2022
+      sourceType: module
+    rules:
+      # Sample code is evaluated with new Function by design; see ChartEditor.vue.
+      no-new-func: "off"
+
+  # The live samples: run by ChartEditor.vue with these in scope.
+  - files: ['docs/samples/**/*.md/*.js']
+    globals:
+      Chart: readonly
+      Utils: readonly
+      module: writable
+    rules:
+      # console.log() feeds the editor's Output tab.
+      no-console: "off"
+
+  # Examples in the guide declare values to show the options, not to use them.
   - files: ['**/*.md/*.js']
     rules:
       no-unused-vars: "off"

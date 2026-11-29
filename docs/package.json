@@ -1,31 +1,27 @@
 {
-  "name": "docs",
-  "version": "0.0.0",
+  "name": "chartjs-chart-smith-docs",
   "private": true,
+  "description": "The VitePress site's dependencies, kept apart from the library's. Run these scripts through the root package.json, which builds the plugin the samples load first.",
+  "license": "MIT",
+  "type": "module",
   "scripts": {
-    "start": "docusaurus start",
-    "build": "docusaurus build",
-    "swizzle": "docusaurus swizzle",
-    "deploy": "docusaurus deploy"
+    "api": "typedoc",
+    "build": "npm run api && vitepress build",
+    "dev": "npm run api && vitepress dev",
+    "preview": "vitepress preview",
+    "typecheck": "npm run api && vue-tsc --noEmit"
   },
-  "dependencies": {
-    "@docusaurus/core": "^3.1.0",
-    "@docusaurus/preset-classic": "^3.1.0",
-    "@docusaurus/theme-live-codeblock": "^2.0.0-alpha.39",
-    "classnames": "^2.2.6",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "devDependencies": {
+    "@types/prismjs": "^1.26.6",
+    "acorn": "^8.19.0",
+    "chart.js": "^4.6.2",
+    "prismjs": "^1.30.0",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typedoc-vitepress-theme": "^1.1.4",
+    "typescript": "~6.0.3",
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
   }
 }
