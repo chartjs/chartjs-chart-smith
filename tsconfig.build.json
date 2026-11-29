@@ -1,0 +1,9 @@
+{
+  // Declaration emit only, into a scratch directory that rollup.dts.config.js
+  // then bundles into dist/index.d.ts.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "build/types",
+    "emitDeclarationOnly": true
+  }
+}

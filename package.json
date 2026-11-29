@@ -4,12 +4,31 @@
     "name": "Evert Timberg"
   },
   "description": "Create Smith Chart with Chart.js",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "license": "MIT",
   "homepage": "https://github.com/chartjs/chartjs-chart-smith",
-  "jsdelivr": "dist/chartjs-chart-smith.min.js",
-  "unpkg": "dist/chartjs-chart-smith.min.js",
-  "main": "dist/chartjs-chart-smith.min.js",
+  "type": "module",
+  "sideEffects": [
+    "./dist/chartjs-chart-smith.umd.js",
+    "./dist/chartjs-chart-smith.umd.min.js"
+  ],
+  "jsdelivr": "./dist/chartjs-chart-smith.umd.min.js",
+  "unpkg": "./dist/chartjs-chart-smith.umd.min.js",
+  "main": "./dist/chartjs-chart-smith.cjs",
+  "module": "./dist/chartjs-chart-smith.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/chartjs-chart-smith.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/chartjs-chart-smith.cjs"
+      }
+    }
+  },
   "keywords": [
     "chartjs",
     "smith chart"
@@ -18,42 +37,57 @@
     "type": "git",
     "url": "https://github.com/chartjs/chartjs-chart-smith.git"
   },
+  "bugs": {
+    "url": "https://github.com/chartjs/chartjs-chart-smith/issues"
+  },
   "files": [
-    "bower.json",
-    "dist/*.js"
+    "dist/*.js",
+    "dist/*.cjs",
+    "dist/*.map",
+    "dist/index.d.ts",
+    "dist/index.d.cts"
   ],
   "scripts": {
-    "docs": "cd docs && npm install && npm run build && mkdir -p ../dist && cp -r build ../dist/docs"
+    "autobuild": "rollup -c -w",
+    "build": "rollup -c && npm run emitDeclarations",
+    "emitDeclarations": "tsc -p tsconfig.build.json && rollup -c rollup.dts.config.js",
+    "dev": "vitest",
+    "lint-js": "eslint \"src/**/*.ts\" \"test/**/*.js\" \"samples/**/*.html\" \"*.js\" --cache",
+    "lint-md": "eslint \"*.md\" --cache",
+    "lint-tsc": "tsc -p tsconfig.json --noEmit",
+    "lint-types": "npm run build && tsc -p test/types",
+    "lint": "concurrently \"npm:lint-*\"",
+    "test": "npm run lint && npm run build && npm run test-ci",
+    "test-ci": "concurrently \"npm:test-ci-*\"",
+    "test-ci-vitest": "vitest run --coverage --browser.headless",
+    "test-ci-umd": "vitest run --config vitest.umd.config.js --browser.headless"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^11.1.0",
-    "@rollup/plugin-node-resolve": "^7.1.3",
-    "chart.js": "~2.9.3",
-    "coveralls": "^3.1.0",
-    "eslint-config-chartjs": "^0.2.0",
-    "eslint-config-esnext": "^4.0.0",
-    "gulp": "^4.0.2",
-    "gulp-eslint": "^6.0.0",
-    "gulp-file": "^0.4.0",
-    "gulp-replace": "^1.0.0",
-    "gulp-streamify": "^1.0.2",
-    "gulp-zip": "^5.0.1",
-    "jasmine-core": "^3.5.0",
-    "karma": "^6.3.14",
-    "karma-coverage": "^2.0.2",
-    "karma-firefox-launcher": "^1.3.0",
-    "karma-jasmine": "^3.1.1",
-    "karma-jasmine-html-reporter": "^1.5.4",
-    "karma-rollup-preprocessor": "^7.0.5",
-    "karma-spec-reporter": "^0.0.32",
-    "merge2": "^1.3.0",
-    "pixelmatch": "^5.2.0",
-    "rollup": "^2.8.2",
-    "rollup-plugin-istanbul": "^2.0.1",
-    "rollup-plugin-terser": "^5.3.0",
-    "yargs": "^15.3.1"
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-swc": "^0.4.0",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@swc/core": "^1.16.22",
+    "@typescript-eslint/eslint-plugin": "^8.70.0",
+    "@typescript-eslint/parser": "^8.70.0",
+    "@vitest/browser": "^5.1.1",
+    "@vitest/browser-playwright": "^5.1.1",
+    "@vitest/coverage-istanbul": "^5.1.1",
+    "chart.js": "^4.6.2",
+    "chartjs-test-utils": "^1.1.2",
+    "concurrently": "^7.3.0",
+    "eslint": "^8.57.1",
+    "eslint-config-chartjs": "^0.3.0",
+    "eslint-plugin-es": "^4.1.0",
+    "eslint-plugin-html": "^8.2.1",
+    "eslint-plugin-markdown": "^3.0.0",
+    "playwright": "^1.65.1",
+    "rollup": "^4.68.9",
+    "rollup-plugin-cleanup": "^3.2.1",
+    "rollup-plugin-dts": "^6.5.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
   },
   "peerDependencies": {
-    "chart.js": ">= 2.7.0 < 3"
+    "chart.js": ">=3.2.0"
   }
 }

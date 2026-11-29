@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    /* Type Checking */
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    /* Modules */
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "rootDir": ".",
+
+    /* Emit */
+    "declaration": true,
+    "verbatimModuleSyntax": true,
+    "outDir": "dist",
+
+    /* Interop Constraints */
+    "isolatedModules": true,
+
+    /* Type Acquisition: nothing from @types is used by the source. */
+    "types": [],
+
+    /* Language and Environment */
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "useDefineForClassFields": true
+  },
+  "include": ["./src/**/*.ts"]
+}
