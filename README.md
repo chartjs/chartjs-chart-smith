@@ -4,11 +4,11 @@
 [![CI](https://github.com/chartjs/chartjs-chart-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/chartjs/chartjs-chart-smith/actions/workflows/ci.yml)
 [![Coverage Status](https://coveralls.io/repos/github/chartjs/chartjs-chart-smith/badge.svg?branch=master)](https://coveralls.io/github/chartjs/chartjs-chart-smith?branch=master)
 
-Provides a Smith Chart for use with [Chart.js](http://www.chartjs.org) 3.2.0 and later, with TypeScript declarations.
+Provides a Smith Chart for use with [Chart.js](http://www.chartjs.org) 3.0.0 and later, with TypeScript declarations for Chart.js 4.
 
 | chartjs-chart-smith | Chart.js  |
 | ------------------- | --------- |
-| 1.x                 | >= 3.2.0  |
+| 1.x                 | >= 3.0.0  |
 | 0.x                 | 2.7 - 2.9 |
 
 ## Installation
@@ -51,6 +51,8 @@ const chart = new Chart(document.getElementById('chart'), {
 ```
 
 With `chart.js/auto`, only `SmithController` and `SmithScale` need to be registered.
+
+The TypeScript declarations are written against the typings of Chart.js 4: with Chart.js 3, the chart works, but TypeScript may report errors in them.
 
 In a page without a bundler, load the UMD build after Chart.js. It registers itself:
 

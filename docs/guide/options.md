@@ -48,7 +48,7 @@ const options = {
 };
 ```
 
-`grid.color`, `grid.lineWidth`, `ticks.color` and `ticks.font` are [scriptable](https://www.chartjs.org/docs/latest/general/options.html#scriptable-options) with the scale context. `rCallback` and `xCallback` are called with the scale as `this`.
+`grid.color`, `grid.lineWidth`, `ticks.color` and `ticks.font` are [scriptable](https://www.chartjs.org/docs/latest/general/options.html#scriptable-options) with the scale context (with Chart.js 3.0, the `ticks` options get the chart context instead). `rCallback` and `xCallback` are called with the scale as `this`.
 
 ## Dataset
 

@@ -18,7 +18,7 @@ export default defineConfigWithTheme<ChartjsThemeConfig>({
   // teaching the samples about the theme first.
   appearance: false,
   base,
-  description: 'Smith charts for Chart.js >= 3.2.0',
+  description: 'Smith charts for Chart.js >= 3.0.0',
   head: [['link', { rel: 'icon', href: `${base}favicon.ico` }]],
   lastUpdated: true,
   outDir: '../dist/docs',

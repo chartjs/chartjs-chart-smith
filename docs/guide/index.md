@@ -1,6 +1,6 @@
 # Getting Started
 
-A Smith chart type for Chart.js >= 3.2.0: plot complex values, such as normalized impedances or reflection coefficients, on the constant resistance circles and constant reactance arcs of a Smith chart.
+A Smith chart type for Chart.js >= 3.0.0: plot complex values, such as normalized impedances or reflection coefficients, on the constant resistance circles and constant reactance arcs of a Smith chart.
 
 ## Installation
 
@@ -31,6 +31,12 @@ Chart.register(SmithController, SmithScale, LineElement, PointElement, Tooltip, 
 If you import `chart.js/auto`, only `SmithController` and `SmithScale` need to be registered.
 
 The package ships its TypeScript declarations: once imported, `'smith'` is a known chart type and the dataset and scale options are typed.
+
+:::warning
+
+The TypeScript declarations are written against the typings of Chart.js 4. With Chart.js 3 the chart works, but TypeScript may report errors in the declarations.
+
+:::
 
 ### Script tags
 

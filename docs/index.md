@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: chartjs-chart-smith
-  tagline: Smith charts for Chart.js >= 3.2.0
+  tagline: Smith charts for Chart.js >= 3.0.0
   image:
     src: /hero.svg
     alt: chartjs-chart-smith

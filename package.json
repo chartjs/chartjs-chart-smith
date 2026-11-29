@@ -98,6 +98,6 @@
     "vue-eslint-parser": "^9.4.3"
   },
   "peerDependencies": {
-    "chart.js": ">=3.2.0"
+    "chart.js": ">=3.0.0"
   }
 }
