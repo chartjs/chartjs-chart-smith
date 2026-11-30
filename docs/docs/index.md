@@ -7,24 +7,31 @@ sidebar: index
 ## Installation
 
 ```bash
-> npm install chartjs-chart-smith
+> npm install chart.js chartjs-chart-smith
 ```
 
-To create a Smith Chart, include `chartjs-chart-smith.js` after `Chart.js` and then create the chart by setting the `type` attribute to `'smith'`. 
+chartjs-chart-smith works with Chart.js 3.x and 4.x. Register the smith chart controller and scale, then create the chart by setting the `type` attribute to `'smith'`.
 
 ```javascript
-var mySmithChart = new Chart({
+import {Chart, LineElement, PointElement, Tooltip, Legend} from 'chart.js';
+import {SmithController, SmithScale} from 'chartjs-chart-smith';
+
+Chart.register(SmithController, SmithScale, LineElement, PointElement, Tooltip, Legend);
+
+const mySmithChart = new Chart(ctx, {
 	type: 'smith',
 	data: dataObject
 });
 ```
 
+In a page without a bundler, include `chartjs-chart-smith.umd.min.js` after Chart.js: it registers itself.
+
 ### Data Representation
 
-The smith chart can graph multiple datasets at once. The data for each dataset is in the form of complex numbers.
+The smith chart can graph multiple datasets at once. The data for each dataset is in the form of complex numbers, given as `{real, imag}` objects or `[real, imag]` arrays.
 
 ```javascript
-var smithChartData = {
+const smithChartData = {
 	datasets: [{
 		label: 'Dataset 1',
 		data: [{
@@ -33,47 +40,55 @@ var smithChartData = {
 		}, {
 			real: 1,
 			imag: 1
-		}]
-	}]	
+		}, [0.5, -1]]
+	}]
 };
 ```
 
 ### Scale Configuration
-The smith chart scale can be configured by placing options into the config that is passed to the chart upon creation.
+The smith chart scale can be configured under `scales.r` in the options of the chart.
 
 ```javascript
-new Chart({
-	config: {
-		scale: {
-			display: true, // setting false will hide the scale
-			gridLines: {
-				// setting false will hide the grid lines
-				display: true, 
+new Chart(ctx, {
+	type: 'smith',
+	data: dataObject,
+	options: {
+		scales: {
+			r: {
+				display: true, // setting false will hide the scale
+				grid: {
+					// setting false will only draw the outer circle
+					display: true,
 
-				// the color of the grid lines
-				color: rgba(0, 0, 0, 0.1), 
+					// the color of the grid lines
+					color: 'rgba(0, 0, 0, 0.1)',
 
-				// thickness of grid lines
-				lineWidth: 1, 
-			},
-			ticks: {
-				// The color of the scale label text
-				fontColor: 'black',
+					// thickness of grid lines
+					lineWidth: 1
+				},
+				ticks: {
+					// setting false will hide the labels
+					display: true,
 
-				// The font family used to render labels
-				fontFamily: 'Helvetica',
+					// The color of the scale label text
+					color: 'black',
 
-				// The font size in px
-				fontSize: 12,
+					// The font of the labels: family, size, style, weight and lineHeight
+					font: {
+						family: 'Helvetica',
+						size: 12,
+						style: 'normal'
+					},
 
-				// Style of font
-				fontStyle: 'normal'
+					// Distance in pixels between the reactance labels and the outer circle
+					padding: 5,
 
-				// Function used to convert real valued ticks to strings
-				rCallback: function(tick, index, ticks) {}
+					// Function used to convert real valued ticks to strings
+					rCallback: function(tick, index, ticks) {},
 
-				// Function used to convert imaginary valued ticks to strings
-				xCallback: function(tick, index, ticks) {}
+					// Function used to convert imaginary valued ticks to strings
+					xCallback: function(tick, index, ticks) {}
+				}
 			}
 		}
 	}
@@ -82,7 +97,7 @@ new Chart({
 
 ### Dataset Configuration
 
-The datasets for smith charts support many of the same options as the line chart
+The datasets for smith charts support many of the same options as the line chart, and `showLine: false` to only draw the points.
 
 ```javascript
 {
@@ -114,7 +129,7 @@ The datasets for smith charts support many of the same options as the line chart
 	fill: true,
 
 	// Point radius
-	radius: 3,
+	pointRadius: 3,
 
 	// Point style (circle, cross, etc)
 	pointStyle: 'circle',
@@ -129,7 +144,7 @@ The datasets for smith charts support many of the same options as the line chart
 	pointBorderWidth: 1,
 
 	// Used for hit detection
-	hitRadius: 3
+	pointHitRadius: 3
 }
 ```
 

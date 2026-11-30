@@ -16,3 +16,20 @@ env:
   node: true
 
 parser: babel-eslint
+
+overrides:
+  - files: ['**/*.ts']
+    parser: '@typescript-eslint/parser'
+    parserOptions:
+      warnOnUnsupportedTypeScriptVersion: false
+    settings:
+      import/resolver:
+        node:
+          extensions: ['.ts', '.js']
+    rules:
+      # The classes override methods of Chart.js, which do not all need 'this'.
+      class-methods-use-this: 0
+      no-empty-function: 0
+      # tsc checks these, and knows about types (noUnusedLocals, noUnusedParameters).
+      no-undef: 0
+      no-unused-vars: 0

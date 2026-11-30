@@ -9,8 +9,8 @@ module.exports = {
   projectName: 'chartjs-chart-smith', // Usually your repo name.
   plugins: [],
   scripts: [
-    'https://cdn.jsdelivr.net/npm/chart.js@2.8.0/dist/Chart.js',
-    'https://cdn.jsdelivr.net/npm/chartjs-chart-smith/dist/chartjs-chart-smith.min.js'
+    'https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js',
+    'https://cdn.jsdelivr.net/npm/chartjs-chart-smith'
   ],
   themes: ['@docusaurus/theme-live-codeblock'],
   themeConfig: {
