@@ -4,8 +4,105 @@
 ![GitHub Workflow Status](https://img.shields.io/github/workflow/status/chartjs/chartjs-chart-smith/CI)
 [![Coverage Status](https://coveralls.io/repos/github/chartjs/chartjs-chart-smith/badge.svg?branch=master)](https://coveralls.io/github/chartjs/chartjs-chart-smith?branch=master)
 
-Provides a Smith Chart for use with [Chart.js](http://www.chartjs.org)
+Provides a Smith Chart for use with [Chart.js](http://www.chartjs.org), with TypeScript declarations.
+
+| chartjs-chart-smith | Chart.js  |
+| ------------------- | --------- |
+| 1.x                 | 3.x - 4.x |
+| 0.x                 | 2.7 - 2.9 |
+
+## Installation
+
+```bash
+npm install chart.js chartjs-chart-smith
+```
+
+## Example
+
+Register the smith chart controller and scale, then create a chart with the `'smith'` type. Each value is a complex number, given as `{real, imag}` or `[real, imag]`.
+
+```js
+import {Chart, LineElement, PointElement, Tooltip, Legend} from 'chart.js';
+import {SmithController, SmithScale} from 'chartjs-chart-smith';
+
+Chart.register(SmithController, SmithScale, LineElement, PointElement, Tooltip, Legend);
+
+const chart = new Chart(document.getElementById('chart'), {
+	type: 'smith',
+	data: {
+		datasets: [{
+			label: 'Impedance',
+			data: [
+				{real: 1, imag: 2},
+				{real: 1, imag: 1},
+				[0.5, -1]
+			]
+		}]
+	},
+	options: {
+		scales: {
+			r: {
+				grid: {color: 'rgba(0, 0, 0, 0.1)'},
+				ticks: {font: {size: 10}}
+			}
+		}
+	}
+});
+```
+
+With `chart.js/auto`, only `SmithController` and `SmithScale` need to be registered.
+
+In a page without a bundler, load the UMD build after Chart.js. It registers itself:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-smith"></script>
+```
+
+## Migration from 0.x
+
+The options follow the changes Chart.js 3 made: the scale is configured under `scales.r` instead of `scale`, `gridLines` is now `grid`, and the `fontColor`, `fontFamily`, `fontSize` and `fontStyle` ticks options are now `color` and `font`.
+
+Before, with 0.x:
+
+```js
+const options = {
+	scale: {
+		gridLines: {
+			color: 'rgba(0, 0, 0, 0.1)'
+		},
+		ticks: {
+			fontColor: 'black',
+			fontSize: 12
+		}
+	}
+};
+```
+
+After:
+
+```js
+const options = {
+	scales: {
+		r: {
+			grid: {
+				color: 'rgba(0, 0, 0, 0.1)'
+			},
+			ticks: {
+				color: 'black',
+				font: {
+					size: 12
+				}
+			}
+		}
+	}
+};
+```
 
 ## Documentation
 
 Documentation is available at [https://www.chartjs.org/chartjs-chart-smith/](https://www.chartjs.org/chartjs-chart-smith/)
+
+## License
+
+chartjs-chart-smith is available under the [MIT license](LICENSE.md).

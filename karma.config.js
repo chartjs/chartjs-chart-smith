@@ -1,20 +1,33 @@
-/* eslint-disable import/no-commonjs */
+/* eslint-disable import/no-nodejs-modules */
 
-const commonjs = require('@rollup/plugin-commonjs');
-const istanbul = require('rollup-plugin-istanbul');
-const resolve = require('@rollup/plugin-node-resolve');
-const builds = require('./rollup.config');
+import fs from 'fs';
+import istanbul from 'rollup-plugin-istanbul';
+import builds from './rollup.config.js';
 
-module.exports = function(karma) {
-	const args = karma.args || {};
-	const regex = args.watch ? /h\.js$/ : /h\.min\.js$/;
-	const build = builds.filter((v) => v.output.file.match(regex))[0];
+// The UMD build of Chart.js: dist/chart.umd.js since 4.0, dist/chart.js before.
+const chartjs = ['node_modules/chart.js/dist/chart.umd.js', 'node_modules/chart.js/dist/chart.js'].find((file) => fs.existsSync(file));
 
-	if (args.watch) {
+// Options: --watch to run the specs on each change, --coverage to report the coverage.
+export default function(karma) {
+	const watch = !!karma.watch;
+	const coverage = !!karma.coverage;
+	const regex = watch ? /\.umd\.js$/ : /\.umd\.min\.js$/;
+	const build = builds.filter((v) => v.output.file && v.output.file.match(regex))[0];
+
+	if (watch) {
 		build.output.sourcemap = 'inline';
 	}
 
+	// In watch mode, the rollup preprocessor bundles with rollup.watch(), which
+	// writes the bundles unless told not to: next to the specs, by default.
+	const rollupWatch = {
+		skipWrite: true,
+		allowInputInsideOutputPath: true
+	};
+
 	karma.set({
+		singleRun: !watch,
+		autoWatch: watch,
 		browsers: ['firefox'],
 		frameworks: ['jasmine'],
 		reporters: ['spec', 'kjhtml'],
@@ -23,10 +36,16 @@ module.exports = function(karma) {
 		files: [
 			{pattern: './test/fixtures/**/*.js', included: false},
 			{pattern: './test/fixtures/**/*.png', included: false},
-			'node_modules/chart.js/dist/Chart.js',
+			chartjs,
 			'test/index.js',
-			'src/index.js'
-		].concat(args.inputs),
+			'src/index.umd.ts',
+			'test/specs/**/*.js'
+		],
+
+		// Served as scripts, after the rollup preprocessor.
+		mime: {
+			'text/x-typescript': ['ts']
+		},
 
 		// Explicitly disable hardware acceleration to make image
 		// diff more stable when ran on Travis and dev machine.
@@ -44,14 +63,12 @@ module.exports = function(karma) {
 			'test/fixtures/**/*.js': ['fixtures'],
 			'test/specs/**/*.js': ['rollup'],
 			'test/index.js': ['rollup'],
-			'src/index.js': ['sources']
+			'src/index.umd.ts': ['sources']
 		},
 
 		rollupPreprocessor: {
-			plugins: [
-				resolve(),
-				commonjs()
-			],
+			watch: rollupWatch,
+			plugins: [],
 			external: [
 				'chart.js'
 			],
@@ -75,12 +92,12 @@ module.exports = function(karma) {
 			},
 			sources: {
 				base: 'rollup',
-				options: build
+				options: Object.assign({}, build, {watch: rollupWatch})
 			}
 		}
 	});
 
-	if (args.coverage) {
+	if (coverage) {
 		karma.reporters.push('coverage');
 		karma.coverageReporter = {
 			dir: 'coverage/',
@@ -95,8 +112,8 @@ module.exports = function(karma) {
 		].forEach((v) => {
 			(v.plugins || (v.plugins = [])).push(
 				istanbul({
-					include: 'src/**/*.js'
+					include: 'src/**/*.ts'
 				}));
 		});
 	}
-};
+}

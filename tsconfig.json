@@ -1,0 +1,29 @@
+{
+	"compilerOptions": {
+		/* Type Checking */
+		"strict": true,
+		"noFallthroughCasesInSwitch": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+
+		/* Modules */
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+
+		/* Emit: rollup writes the bundles, and rollup-plugin-dts the declarations. */
+		"verbatimModuleSyntax": true,
+
+		/* Interop Constraints */
+		"isolatedModules": true,
+
+		/* Type Acquisition: nothing from @types is used by the source. */
+		"types": [],
+
+		/* Language and Environment: the syntax Chart.js 3 builds ship, for the bundlers of its users. */
+		"target": "ES2018",
+		"lib": ["ES2018", "DOM"]
+	},
+	"include": ["./src/**/*.ts"]
+}
