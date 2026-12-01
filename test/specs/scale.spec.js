@@ -51,6 +51,36 @@ describe('Smith Scale', () => {
 		expect(scale.getPointPosition(1000, 0).y).toBe(200);
 	});
 
+	it('should place points at the reflection coefficient of their impedance', () => {
+		const scale = smithChart().scales.r;
+		scale.xCenter = 200;
+		scale.yCenter = 200;
+		scale.minDimension = 200;
+
+		// Γ = (z - 1) / (z + 1), with the positive reactances above the real axis.
+		[0, 0.2, 1, 3, 50].forEach((real) => {
+			[-20, -1, -0.3, 1e-12, 1e-9, 1e-7, 0.5, 2, 100].forEach((imag) => {
+				const denominator = Math.pow(real + 1, 2) + Math.pow(imag, 2);
+				const position = scale.getPointPosition(real, imag);
+				expect(position.x).toBeCloseTo(200 + (100 * (Math.pow(real, 2) + Math.pow(imag, 2) - 1) / denominator), 6);
+				expect(position.y).toBeCloseTo(200 - (100 * 2 * imag / denominator), 6);
+			});
+		});
+	});
+
+	it('should place infinite impedances at the open circuit', () => {
+		const scale = smithChart().scales.r;
+		scale.xCenter = 200;
+		scale.yCenter = 200;
+		scale.minDimension = 200;
+
+		expect(scale.getPointPosition(Infinity, 0)).toEqual({x: 300, y: 200});
+		expect(scale.getPointPosition(Infinity, -3)).toEqual({x: 300, y: 200});
+		expect(scale.getPointPosition(2, Infinity)).toEqual({x: 300, y: 200});
+		expect(scale.getPointPosition(NaN, 1).x).toBeNaN();
+		expect(scale.getPointPosition(Infinity, NaN).x).toBeNaN();
+	});
+
 	it('should center the chart in the chart area', () => {
 		const chart = smithChart();
 		const scale = chart.scales.r;

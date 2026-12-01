@@ -279,25 +279,28 @@ export default class SmithScale extends Scale<SmithScaleOptions> {
 	 * Pixel position of the complex value `real + imag * i`.
 	 */
 	getPointPosition(real: number, imag: number): Point {
-		// look for the intersection of the r circle and the x circle that is not the one along the right side of the canvas
-		const realRadius = 1 / (1 + real) * (this.minDimension / 2); // scale for the minDimension size
-		const realCenterX = this.xCenter + ((real / (1 + real)) * (this.minDimension / 2));
-		const realCenterY = this.yCenter;
+		// The point is the reflection coefficient Γ = (z - 1) / (z + 1) of z = real + imag * i,
+		// on the unit circle scaled to the chart. Computed directly rather than as the
+		// intersection of the resistance and reactance circles, which loses all precision
+		// when the reactance circle gets huge, near the real axis.
+		const radius = this.minDimension / 2;
+		let gammaReal: number;
+		let gammaImag: number;
 
-		const imagRadius = (1 / Math.abs(imag)) * (this.minDimension / 2);
-		const imagCenterX = this.xCenter + (this.minDimension / 2); // far right side of the drawing area
-		const imagCenterY = imag > 0 ? this.yCenter - imagRadius : this.yCenter + imagRadius;
+		if (!isNaN(real) && !isNaN(imag) && (!isFinite(real) || !isFinite(imag))) {
+			// An infinite impedance: the open circuit, Γ = 1.
+			gammaReal = 1;
+			gammaImag = 0;
+		} else {
+			const denominator = ((real + 1) * (real + 1)) + (imag * imag);
+			gammaReal = ((real * real) + (imag * imag) - 1) / denominator;
+			gammaImag = (2 * imag) / denominator;
+		}
 
-		const r0 = Math.sqrt(Math.pow(imagCenterX - realCenterX, 2) + Math.pow(imagCenterY - realCenterY, 2));
-		const angle = Math.atan2(realCenterY - imagCenterY, realCenterX - imagCenterX);
-		const arccos = Math.acos((Math.pow(imagRadius, 2) - Math.pow(realRadius, 2)) / Math.pow(r0, 2));
-		const phi = imag > 0 ? 0.5 * arccos + angle : -0.5 * arccos + angle;
-
-		// We have an r and a phi from the point (imagCenterX, imagCenterY)
-		// translate to an x and a y
+		// Positive reactances are in the upper half: canvas y goes down.
 		return {
-			x: imag === 0 ? realCenterX - realRadius : (Math.cos(phi) * imagRadius) + imagCenterX,
-			y: imag === 0 ? this.yCenter : (Math.sin(phi) * imagRadius) + imagCenterY
+			x: this.xCenter + (gammaReal * radius),
+			y: this.yCenter - (gammaImag * radius)
 		};
 	}
 }
