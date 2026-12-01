@@ -6,5 +6,5 @@ coverage/
 dist/
 node_modules/
 *.stackdump
-docs/.docusaurus/
-docs/build/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

@@ -1,13 +1,9 @@
----
-id: index
-title: Smith Charts with Chart.js
-sidebar: index
----
+# Smith Charts with Chart.js
 
 ## Installation
 
 ```bash
-> npm install chart.js chartjs-chart-smith
+npm install chart.js chartjs-chart-smith
 ```
 
 chartjs-chart-smith works with Chart.js 3.x and 4.x. Register the smith chart controller and scale, then create the chart by setting the `type` attribute to `'smith'`.
@@ -28,7 +24,7 @@ In a page without a bundler, include `chartjs-chart-smith.umd.min.js` after Char
 
 ### Data Representation
 
-The smith chart can graph multiple datasets at once. The data for each dataset is in the form of complex numbers, given as `{real, imag}` objects or `[real, imag]` arrays.
+The smith chart can graph multiple datasets at once. The data for each dataset is in the form of complex numbers, given as `{real, imag}` objects or `[real, imag]` arrays. As in other Chart.js charts, the values of a dataset use one form: Chart.js reads a dataset by the form of its first value.
 
 ```javascript
 const smithChartData = {
@@ -40,7 +36,10 @@ const smithChartData = {
 		}, {
 			real: 1,
 			imag: 1
-		}, [0.5, -1]]
+		}]
+	}, {
+		label: 'Dataset 2',
+		data: [[0.5, -1], [1, -1]]
 	}]
 };
 ```

@@ -19,7 +19,7 @@ npm install chart.js chartjs-chart-smith
 
 ## Example
 
-Register the smith chart controller and scale, then create a chart with the `'smith'` type. Each value is a complex number, given as `{real, imag}` or `[real, imag]`.
+Register the smith chart controller and scale, then create a chart with the `'smith'` type. Each value is a complex number, given as `{real, imag}` or `[real, imag]`, in one form for all the values of a dataset.
 
 ```js
 import {Chart, LineElement, PointElement, Tooltip, Legend} from 'chart.js';
@@ -35,7 +35,7 @@ const chart = new Chart(document.getElementById('chart'), {
 			data: [
 				{real: 1, imag: 2},
 				{real: 1, imag: 1},
-				[0.5, -1]
+				{real: 0.5, imag: -1}
 			]
 		}]
 	},
@@ -60,6 +60,8 @@ In a page without a bundler, load the UMD build after Chart.js. It registers its
 ```
 
 ## Migration from 0.x
+
+The [migration guide](https://www.chartjs.org/chartjs-chart-smith/migration.html) covers the changes in detail: registration, the files for script tags, the options, the data and the point positions. In short:
 
 The options follow the changes Chart.js 3 made: the scale is configured under `scales.r` instead of `scale`, `gridLines` is now `grid`, and the `fontColor`, `fontFamily`, `fontSize` and `fontStyle` ticks options are now `color` and `font`.
 
@@ -93,6 +95,27 @@ const options = {
 				font: {
 					size: 12
 				}
+			}
+		}
+	}
+};
+```
+
+The reactances are now shown in the notation of electrical engineering: the arcs are labeled `j0.5` and `-j0.5` rather than `0.5i` and `-0.5i`, and the tooltip shows `1 + j2` and `1 - j1` rather than `1 + 2i` and `1 + -1i`. To show them as before:
+
+```js
+const options = {
+	scales: {
+		r: {
+			ticks: {
+				xCallback: (tick) => tick + 'i'
+			}
+		}
+	},
+	plugins: {
+		tooltip: {
+			callbacks: {
+				label: (context) => `${context.dataset.label}: ${context.parsed.real} + ${context.parsed.imag}i`
 			}
 		}
 	}
