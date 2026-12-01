@@ -19,7 +19,7 @@ npm install chart.js chartjs-chart-smith
 
 ## Example
 
-Register the smith chart controller and scale, then create a chart with the `'smith'` type. Each value is a complex number, given as `{real, imag}` or `[real, imag]`.
+Register the smith chart controller and scale, then create a chart with the `'smith'` type. Each value is a complex number, given as `{real, imag}` or `[real, imag]`, in one form for all the values of a dataset.
 
 ```js
 import {Chart, LineElement, PointElement, Tooltip, Legend} from 'chart.js';
@@ -35,7 +35,7 @@ const chart = new Chart(document.getElementById('chart'), {
 			data: [
 				{real: 1, imag: 2},
 				{real: 1, imag: 1},
-				[0.5, -1]
+				{real: 0.5, imag: -1}
 			]
 		}]
 	},
