@@ -47,7 +47,9 @@
     "build": "rollup -c",
     "autobuild": "rollup -c -w",
     "dev": "vitest",
-    "docs": "cd docs && npm install && npm run build && mkdir -p ../dist && cp -r build ../dist/docs",
+    "docs": "vitepress build docs",
+    "docs:dev": "vitepress dev docs",
+    "docs:preview": "vitepress preview docs",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.js\" \"*.js\"",
     "test": "vitest run --coverage --browser.headless",
     "test-types": "npm run build && tsc -p test/types"
@@ -68,6 +70,7 @@
     "rollup": "^4.69.1",
     "rollup-plugin-dts": "^6.5.1",
     "typescript": "~6.0.3",
+    "vitepress": "^1.6.4",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

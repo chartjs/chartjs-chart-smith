@@ -1,13 +1,9 @@
----
-id: index
-title: Smith Charts with Chart.js
-sidebar: index
----
+# Smith Charts with Chart.js
 
 ## Installation
 
 ```bash
-> npm install chart.js chartjs-chart-smith
+npm install chart.js chartjs-chart-smith
 ```
 
 chartjs-chart-smith works with Chart.js 3.x and 4.x. Register the smith chart controller and scale, then create the chart by setting the `type` attribute to `'smith'`.

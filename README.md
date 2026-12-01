@@ -99,6 +99,27 @@ const options = {
 };
 ```
 
+The reactances are now shown in the notation of electrical engineering: the arcs are labeled `j0.5` and `-j0.5` rather than `0.5i` and `-0.5i`, and the tooltip shows `1 + j2` and `1 - j1` rather than `1 + 2i` and `1 + -1i`. To show them as before:
+
+```js
+const options = {
+	scales: {
+		r: {
+			ticks: {
+				xCallback: (tick) => tick + 'i'
+			}
+		}
+	},
+	plugins: {
+		tooltip: {
+			callbacks: {
+				label: (context) => `${context.dataset.label}: ${context.parsed.real} + ${context.parsed.imag}i`
+			}
+		}
+	}
+};
+```
+
 ## Documentation
 
 Documentation is available at [https://www.chartjs.org/chartjs-chart-smith/](https://www.chartjs.org/chartjs-chart-smith/)
