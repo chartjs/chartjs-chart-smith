@@ -74,6 +74,19 @@ describe('Smith Controller', () => {
 		expect(points[0].skip).toBe(true);
 	});
 
+	it('should skip null values as gaps', () => {
+		[
+			{data: [{real: 1, imag: 1}, null, {real: 1, imag: -1}]},
+			{data: [[1, 1], null, [1, -1]]}
+		].forEach((dataset) => {
+			const points = smithChart(dataset).getDatasetMeta(0).data;
+			expect(points.map((point) => point.skip)).toEqual([false, true, false]);
+		});
+
+		const points = smithChart({data: [{real: 1, imag: 1}, null]}, {parsing: false}).getDatasetMeta(0).data;
+		expect(points.map((point) => point.skip)).toEqual([false, true]);
+	});
+
 	it('should resolve the point and line options', () => {
 		const chart = smithChart({
 			borderColor: 'rgb(1, 2, 3)',
