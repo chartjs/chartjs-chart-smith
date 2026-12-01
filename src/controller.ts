@@ -67,7 +67,8 @@ export default class SmithController extends DatasetController<'smith', Element,
 		const {real, imag} = this.getParsed(index);
 		return {
 			label: '',
-			value: real + ' + ' + imag + 'i'
+			// R + jX, or R - jX for a negative reactance, as in electrical engineering.
+			value: real + (imag < 0 ? ' - j' : ' + j') + Math.abs(imag)
 		};
 	}
 

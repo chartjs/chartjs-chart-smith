@@ -106,7 +106,8 @@ describe('Smith Scale', () => {
 		expect(scale.rLabels.length).toBe(scale.rTicks.length);
 		expect(scale.xLabels.length).toBe(scale.xTicks.length);
 		expect(scale.rLabels.slice(0, 3)).toEqual(['0', '0.1', '0.2']);
-		expect(scale.xLabels.slice(0, 2)).toEqual(['-50i', '-20i']);
+		expect(scale.xLabels.slice(-2)).toEqual(['j20', 'j50']);
+		expect(scale.xLabels.slice(0, 2)).toEqual(['-j50', '-j20']);
 	});
 
 	it('should call the label callbacks as callbacks, not as scriptable options', () => {

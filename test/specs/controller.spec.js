@@ -126,8 +126,8 @@ describe('Smith Controller', () => {
 		const chart = smithChart();
 		const controller = chart.getDatasetMeta(0).controller;
 
-		expect(controller.getLabelAndValue(0)).toEqual({label: '', value: '1 + 2i'});
-		expect(controller.getLabelAndValue(2)).toEqual({label: '', value: '1 + -1i'});
+		expect(controller.getLabelAndValue(0)).toEqual({label: '', value: '1 + j2'});
+		expect(controller.getLabelAndValue(2)).toEqual({label: '', value: '1 - j1'});
 	});
 
 	it('should show the value in the tooltip', async() => {
@@ -138,6 +138,6 @@ describe('Smith Controller', () => {
 
 		const tooltip = chart.tooltip;
 		expect(tooltip.title).toEqual([]);
-		expect(tooltip.body.map((item) => item.lines)).toEqual([['My Dataset: 1 + 1i']]);
+		expect(tooltip.body.map((item) => item.lines)).toEqual([['My Dataset: 1 + j1']]);
 	});
 });

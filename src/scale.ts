@@ -36,7 +36,8 @@ export default class SmithScale extends Scale<SmithScaleOptions> {
 			_scriptable: (name: string) => name !== 'rCallback' && name !== 'xCallback' && name !== 'callback' && name !== 'backdropPadding',
 			padding: 5,
 			rCallback: (tick: number) => tick.toString(),
-			xCallback: (tick: number) => tick.toString() + 'i'
+			// The reactances in the notation of electrical engineering: j0.5, -j0.5.
+			xCallback: (tick: number) => (tick < 0 ? '-j' : 'j') + Math.abs(tick).toString()
 		}
 	};
 
