@@ -83,10 +83,10 @@ new Chart(ctx, {
 					// Distance in pixels between the reactance labels and the outer circle
 					padding: 5,
 
-					// Function used to convert real valued ticks to strings
+					// Function used to convert the resistance (real) ticks to strings. Default: 0.5
 					rCallback: function(tick, index, ticks) {},
 
-					// Function used to convert imaginary valued ticks to strings
+					// Function used to convert the reactance (imaginary) ticks to strings. Default: j0.5, -j0.5
 					xCallback: function(tick, index, ticks) {}
 				}
 			}

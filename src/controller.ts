@@ -38,8 +38,9 @@ export default class SmithController extends DatasetController<'smith', Element,
 	override parseObjectData(_meta: ChartMeta, data: unknown[], start: number, count: number): SmithPoint[] {
 		const parsed = new Array<SmithPoint>(count);
 		for (let i = 0; i < count; ++i) {
-			const item = data[start + i] as SmithPoint;
-			parsed[i] = {real: item.real, imag: item.imag};
+			// A null or undefined value is a gap in the line, as in line charts.
+			const item = data[start + i] as SmithPoint | null | undefined;
+			parsed[i] = item ? {real: item.real, imag: item.imag} : {real: NaN, imag: NaN};
 		}
 		return parsed;
 	}
@@ -47,8 +48,8 @@ export default class SmithController extends DatasetController<'smith', Element,
 	override parseArrayData(_meta: ChartMeta, data: unknown[], start: number, count: number): SmithPoint[] {
 		const parsed = new Array<SmithPoint>(count);
 		for (let i = 0; i < count; ++i) {
-			const item = data[start + i] as [number, number];
-			parsed[i] = {real: item[0], imag: item[1]};
+			const item = data[start + i] as [number, number] | null | undefined;
+			parsed[i] = item ? {real: item[0], imag: item[1]} : {real: NaN, imag: NaN};
 		}
 		return parsed;
 	}
@@ -66,7 +67,8 @@ export default class SmithController extends DatasetController<'smith', Element,
 		const {real, imag} = this.getParsed(index);
 		return {
 			label: '',
-			value: real + ' + ' + imag + 'i'
+			// R + jX, or R - jX for a negative reactance, as in electrical engineering.
+			value: real + (imag < 0 ? ' - j' : ' + j') + Math.abs(imag)
 		};
 	}
 
@@ -94,7 +96,8 @@ export default class SmithController extends DatasetController<'smith', Element,
 
 		for (let i = start; i < start + count; i++) {
 			const point = points[i];
-			const {real, imag} = this.getParsed(i);
+			// Without parsing, getParsed returns the raw value, which can be a gap.
+			const {real, imag} = this.getParsed(i) || {real: NaN, imag: NaN};
 			const position = scale.getPointPosition(real, imag);
 			const x = reset ? scale.xCenter : position.x;
 			const y = reset ? scale.yCenter : position.y;

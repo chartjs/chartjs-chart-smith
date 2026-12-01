@@ -74,6 +74,19 @@ describe('Smith Controller', () => {
 		expect(points[0].skip).toBe(true);
 	});
 
+	it('should skip null values as gaps', () => {
+		[
+			{data: [{real: 1, imag: 1}, null, {real: 1, imag: -1}]},
+			{data: [[1, 1], null, [1, -1]]}
+		].forEach((dataset) => {
+			const points = smithChart(dataset).getDatasetMeta(0).data;
+			expect(points.map((point) => point.skip)).toEqual([false, true, false]);
+		});
+
+		const points = smithChart({data: [{real: 1, imag: 1}, null]}, {parsing: false}).getDatasetMeta(0).data;
+		expect(points.map((point) => point.skip)).toEqual([false, true]);
+	});
+
 	it('should resolve the point and line options', () => {
 		const chart = smithChart({
 			borderColor: 'rgb(1, 2, 3)',
@@ -113,8 +126,8 @@ describe('Smith Controller', () => {
 		const chart = smithChart();
 		const controller = chart.getDatasetMeta(0).controller;
 
-		expect(controller.getLabelAndValue(0)).toEqual({label: '', value: '1 + 2i'});
-		expect(controller.getLabelAndValue(2)).toEqual({label: '', value: '1 + -1i'});
+		expect(controller.getLabelAndValue(0)).toEqual({label: '', value: '1 + j2'});
+		expect(controller.getLabelAndValue(2)).toEqual({label: '', value: '1 - j1'});
 	});
 
 	it('should show the value in the tooltip', async() => {
@@ -125,6 +138,6 @@ describe('Smith Controller', () => {
 
 		const tooltip = chart.tooltip;
 		expect(tooltip.title).toEqual([]);
-		expect(tooltip.body.map((item) => item.lines)).toEqual([['My Dataset: 1 + 1i']]);
+		expect(tooltip.body.map((item) => item.lines)).toEqual([['My Dataset: 1 + j1']]);
 	});
 });
