@@ -11,11 +11,13 @@ export default defineConfig({
 		outline: [2, 3],
 		nav: [
 			{text: 'Guide', link: '/'},
-			{text: 'Examples', link: '/examples'}
+			{text: 'Examples', link: '/examples'},
+			{text: 'Migration', link: '/migration'}
 		],
 		sidebar: [
 			{text: 'Introduction', link: '/'},
-			{text: 'Examples', link: '/examples'}
+			{text: 'Examples', link: '/examples'},
+			{text: 'Migration from 0.x', link: '/migration'}
 		],
 		socialLinks: [
 			{icon: 'github', link: 'https://github.com/chartjs/chartjs-chart-smith'}

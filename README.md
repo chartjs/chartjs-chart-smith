@@ -61,6 +61,8 @@ In a page without a bundler, load the UMD build after Chart.js. It registers its
 
 ## Migration from 0.x
 
+The [migration guide](https://www.chartjs.org/chartjs-chart-smith/migration.html) covers the changes in detail: registration, the files for script tags, the options, the data and the point positions. In short:
+
 The options follow the changes Chart.js 3 made: the scale is configured under `scales.r` instead of `scale`, `gridLines` is now `grid`, and the `fontColor`, `fontFamily`, `fontSize` and `fontStyle` ticks options are now `color` and `font`.
 
 Before, with 0.x:
