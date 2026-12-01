@@ -46,34 +46,29 @@
   "scripts": {
     "build": "rollup -c",
     "autobuild": "rollup -c -w",
-    "dev": "karma start karma.config.js --watch",
+    "dev": "vitest",
     "docs": "cd docs && npm install && npm run build && mkdir -p ../dist && cp -r build ../dist/docs",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.js\" \"*.js\"",
-    "test": "karma start karma.config.js --coverage",
+    "test": "vitest run --coverage --browser.headless",
     "test-types": "npm run build && tsc -p test/types"
   },
   "devDependencies": {
     "@rollup/plugin-terser": "^1.0.2",
     "@rollup/plugin-typescript": "^12.3.1",
     "@typescript-eslint/parser": "^5.62.0",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "chart.js": "^4.6.2",
     "coveralls": "^3.1.0",
     "eslint": "^6.8.0",
     "eslint-config-chartjs": "^0.2.0",
     "eslint-config-esnext": "^4.0.0",
-    "jasmine-core": "^3.5.0",
-    "karma": "^6.3.14",
-    "karma-coverage": "^2.0.2",
-    "karma-firefox-launcher": "^1.3.0",
-    "karma-jasmine": "^3.1.1",
-    "karma-jasmine-html-reporter": "^1.5.4",
-    "karma-rollup-preprocessor": "^7.0.5",
-    "karma-spec-reporter": "^0.0.32",
-    "pixelmatch": "^5.2.0",
+    "playwright": "^1.65.1",
     "rollup": "^4.69.1",
     "rollup-plugin-dts": "^6.5.1",
-    "rollup-plugin-istanbul": "^6.0.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "chart.js": "^3.0.0 || ^4.0.0"

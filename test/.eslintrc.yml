@@ -1,8 +1,11 @@
-env:
-  jasmine: true
-
+# The globals of vitest (globals: true in vitest.config.js).
 globals:
-  __karma__: true
+  afterEach: readonly
+  beforeEach: readonly
+  describe: readonly
+  expect: readonly
+  it: readonly
+  vi: readonly
 
 # http://eslint.org/docs/rules/
 rules:

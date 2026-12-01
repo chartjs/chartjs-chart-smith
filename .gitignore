@@ -2,6 +2,7 @@
 .vscode/
 cc-test-reporter
 coverage/
+.vitest/
 dist/
 node_modules/
 *.stackdump
