@@ -27,8 +27,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
+      - run: npx playwright install --with-deps chromium firefox
       - name: RUN CI
-        run: xvfb-run --auto-servernum npm test
+        run: npm test
       - name: Publish Test Results
         env:
           COVERALLS_REPO_TOKEN: ${{ secrets.COVERALLS_REPO_TOKEN }}

@@ -1,8 +1,7 @@
 import {Chart} from 'chart.js';
+import {SmithScale} from '../../src/index.ts';
 import {acquireChart} from '../utils';
 
-// The components of the UMD build that karma loaded.
-const {SmithScale} = window.ChartSmith;
 
 function smithChart(options = {}, canvas = {width: 400, height: 400}) {
 	return acquireChart({
@@ -111,8 +110,8 @@ describe('Smith Scale', () => {
 	});
 
 	it('should call the label callbacks as callbacks, not as scriptable options', () => {
-		const rCallback = jasmine.createSpy('rCallback').and.callFake((tick) => 'r' + tick);
-		const xCallback = jasmine.createSpy('xCallback').and.callFake((tick, index) => 'x' + index);
+		const rCallback = vi.fn((tick) => 'r' + tick);
+		const xCallback = vi.fn((tick, index) => 'x' + index);
 		const scale = smithChart({
 			scales: {
 				r: {
@@ -124,7 +123,7 @@ describe('Smith Scale', () => {
 		expect(scale.rLabels[1]).toBe('r0.1');
 		expect(scale.xLabels[2]).toBe('x2');
 		expect(rCallback).toHaveBeenCalledWith(0.1, 1, scale.rTicks);
-		expect(rCallback.calls.first().object).toBe(scale);
+		expect(rCallback.mock.contexts[0]).toBe(scale);
 	});
 
 	it('should use the font, color and grid options', () => {
@@ -171,8 +170,8 @@ describe('Smith Scale', () => {
 	it('should only draw the outer circle when the grid is hidden', () => {
 		const chart = smithChart({scales: {r: {grid: {display: false}, ticks: {display: false}}}});
 		const scale = chart.scales.r;
-		const arc = spyOn(chart.ctx, 'arc').and.callThrough();
-		const fillText = spyOn(chart.ctx, 'fillText').and.callThrough();
+		const arc = vi.spyOn(chart.ctx, 'arc');
+		const fillText = vi.spyOn(chart.ctx, 'fillText');
 
 		scale.draw(chart.chartArea);
 
@@ -183,8 +182,8 @@ describe('Smith Scale', () => {
 
 	it('should draw nothing when hidden', () => {
 		const chart = smithChart({scales: {r: {display: false}}});
-		const arc = spyOn(chart.ctx, 'arc').and.callThrough();
-		const stroke = spyOn(chart.ctx, 'stroke').and.callThrough();
+		const arc = vi.spyOn(chart.ctx, 'arc');
+		const stroke = vi.spyOn(chart.ctx, 'stroke');
 
 		chart.scales.r.draw(chart.chartArea);
 
